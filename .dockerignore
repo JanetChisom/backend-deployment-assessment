@@ -1,0 +1,6 @@
+.git
+.gitignore
+terraform/
+evidence/
+README.md
+docker-compose.yml

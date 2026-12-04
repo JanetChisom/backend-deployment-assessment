@@ -1,0 +1,46 @@
+services:
+  mongodb:
+    image: mongo:7.0
+    container_name: muchtodo-mongodb
+    restart: unless-stopped
+    volumes:
+      - mongo_data:/data/db
+    networks:
+      - muchtodo-network
+    healthcheck:
+      test: ["CMD", "mongosh", "--eval", "db.adminCommand('ping')"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  backend:
+    build: .
+    container_name: muchtodo-api
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+    env_file:
+      - .env
+    volumes:
+      - ./.env:/app/.env:ro
+    environment:
+      - PORT=8080
+      - MONGO_URI=mongodb://mongodb:27017
+      - DB_NAME=much_todo_db
+      - JWT_SECRET_KEY=super-secret-assessment-key-1234567890
+      - JWT_EXPIRATION_HOURS=72
+      - ENABLE_CACHE=false
+      - LOG_LEVEL=INFO
+      - LOG_FORMAT=json
+    depends_on:
+      mongodb:
+        condition: service_healthy
+    networks:
+      - muchtodo-network
+
+volumes:
+  mongo_data:
+
+networks:
+  muchtodo-network:
+    driver: bridge

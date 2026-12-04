@@ -36,3 +36,6 @@ docker-compose.test.yaml
 mongodb.key
 mongo-keyfile
 
+terraform/terraform.tfvars
+terraform/.terraform/
+terraform/*.tfstate.backup
